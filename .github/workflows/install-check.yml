@@ -1,0 +1,44 @@
+name: nix package install check
+
+# Verifies the nix package is installable straight from this GitHub repo,
+# i.e. `nix build github:dealenx/nix-apm/<ref>#default` succeeds and the
+# resulting `apm` binary runs.
+on:
+  push:
+    branches: [main]
+    tags: ['v*']
+  workflow_dispatch:
+
+jobs:
+  package:
+    name: build apm from GitHub repo
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: ubuntu-latest          # x86_64-linux
+          - os: ubuntu-24.04-arm       # aarch64-linux
+          - os: macos-13               # x86_64-darwin
+          - os: macos-14               # aarch64-darwin
+    runs-on: ${{ matrix.os }}
+    steps:
+      - name: Checkout
+        uses: actions/checkout@v4
+
+      - name: Install Nix
+        uses: DeterminateSystems/nix-installer-action@v16
+
+      - name: Enable Nix flake features
+        run: |
+          echo "NIX_CONFIG=experimental-features = nix-command flakes" >> "$GITHUB_ENV"
+
+      - name: Install apm from this GitHub repo
+        # GITHUB_REF_NAME is `main` on a branch push, or the tag name (e.g.
+        # `v0.28.0`) on a tag push. This is the exact command a user runs.
+        run: |
+          nix build "github:dealenx/nix-apm/${GITHUB_REF_NAME}#default"
+          nix profile install "github:dealenx/nix-apm/${GITHUB_REF_NAME}#default"
+
+      - name: Verify apm runs
+        run: |
+          apm --version
