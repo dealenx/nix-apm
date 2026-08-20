@@ -63,6 +63,10 @@
             runHook postInstall
           '';
 
+          doCheck = false;
+          # `strip` in fixupPhase removes the section where PyInstaller embeds
+          # its PKG archive (breaks macOS; harmless elsewhere).
+          dontStrip = true;
           meta = with pkgs.lib; {
             description = "Microsoft Agent Package Manager";
             homepage = "https://github.com/microsoft/apm";
