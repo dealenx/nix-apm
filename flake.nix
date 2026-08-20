@@ -45,12 +45,20 @@
           buildInputs = pkgs.lib.optionals pkgs.stdenv.isLinux [
             pkgs.stdenv.cc.cc.lib   # glibc/libstdc++
             pkgs.zlib
+            pkgs.bzip2
+            pkgs.xz
+            pkgs.sqlite
+            pkgs.openssl
+            pkgs.libffi
+            pkgs.readline
+            pkgs.libuuid
           ];
 
           installPhase = ''
             runHook preInstall
+            # PyInstaller onedir binary: `apm` needs its `_internal/` sibling.
             mkdir -p $out/bin
-            find . -maxdepth 2 -name apm -type f -exec cp {} $out/bin/apm \;
+            cp -r apm-*/. $out/bin/
             chmod +x $out/bin/apm
             runHook postInstall
           '';
