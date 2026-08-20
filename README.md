@@ -4,37 +4,38 @@ Nix flake for installing [Microsoft APM (Agent Package Manager)](https://github.
 
 ## Usage with Devbox
 
-### Минимальный вариант (текущая версия из flake)
+### Минимальный вариант (текущая версия из `flake.nix`)
 
 ```json
 {
   "packages": [
     "github:dealenx/nix-apm"
-    ]
+  ]
 }
 ```
 
-### Вариант с указанием версии
+### Вариант с указанием версии (через git-тег)
 
-The APM version is pinned inside `flake.nix` (`version` + matching `sha256`
-hashes per platform). To install a specific release:
+Every release is tagged (`v<version>`) in this repo. Point devbox at the tag:
 
-1. Set the desired version in `flake.nix`:
+```json
+{
+  "packages": [
+    "github:dealenx/nix-apm/v0.28.0"
+  ]
+}
+```
 
-   ```nix
-   version = "0.27.0";
-   ```
+## How a new version is published
 
-2. Update the four `sha256` hashes. Get them from the release assets
-   (`apm-<platform>.tar.gz.sha256`) or by building once and copying the hash
-   nix reports.
-
-3. Commit and push, then refresh in devbox:
+1. Bump `version` in `flake.nix`.
+2. Update the four `sha256` hashes — get them from the release assets
+   (`apm-<platform>.tar.gz.sha256`).
+3. Commit, push, and tag:
 
    ```bash
-   devbox add github:dealenx/nix-apm
-   devbox update github:dealenx/nix-apm
+   git tag v0.28.0
+   git push origin v0.28.0
    ```
 
-> Note: `github:dealenx/nix-apm/v0.28.0` does **not** work — the flake has no
-> version tags, so nix would resolve `/v0.28.0` as a git ref and fail.
+4. Users then `devbox add github:dealenx/nix-apm/v0.28.0`.
